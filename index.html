@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>NutriMed — Tracker Sănătate</title>
+
+<!-- PWA -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NutriMed">
+<meta name="application-name" content="NutriMed">
+<meta name="theme-color" content="#C8C8C8">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #C8CACB;
+  --surface: rgba(255,255,255,0.72);
+  --surface2: rgba(200,202,203,0.55);
+  --border: rgba(255,255,255,0.55);
+  --border2: rgba(160,162,164,0.55);
+  --text: #1C1E1F;
+  --text2: #5A5D5F;
+  --text3: #8A8D8F;
+  --green: #2D7A4F;
+  --green-bg: #E6F2EC;
+  --red: #C0392B;
+  --red-bg: #FDECEA;
+  --amber: #B45309;
+  --amber-bg: #FEF3C7;
+  --blue: #1B5FA8;
+  --blue-bg: #EBF3FD;
+  --heart: #E53E3E;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 2px 16px rgba(0,0,0,0.13), 0 1px 3px rgba(255,255,255,0.6) inset;
+  --shadow-card: 0 4px 24px rgba(0,0,0,0.10), 0 1px 0 rgba(255,255,255,0.7) inset;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',system-ui,sans-serif;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255,255,255,0.0) 0px,
+      rgba(255,255,255,0.03) 1px,
+      rgba(0,0,0,0.0) 2px,
+      rgba(0,0,0,0.025) 3px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255,255,255,0.0) 0px,
+      rgba(255,255,255,0.015) 1px,
+      rgba(0,0,0,0.0) 2px
+    ),
+    linear-gradient(160deg, #D4D6D7 0%, #C0C2C3 30%, #CBCDCE 55%, #B8BABB 75%, #C6C8C9 100%);
+  background-attachment: fixed;
+  color:var(--text);
+  min-height:100vh;
+  line-height:1.5;
+  font-size:15px;
+}
+
+/* NAV */
+.nav{background:rgba(185,188,190,0.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,0.45);position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,0.15),0 1px 0 rgba(255,255,255,0.5) inset}
+.nav-inner{max-width:900px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:0}
+.nav-brand{font-family:'DM Serif Display',serif;font-size:20px;padding:14px 0;color:var(--text);white-space:nowrap;margin-right:auto;display:flex;align-items:center;gap:8px}
+.nav-brand .heart-icon{color:var(--heart);font-size:18px}
+.nav-tabs{display:flex;overflow-x:auto;scrollbar-width:none;gap:2px}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{padding:14px 14px;font-size:13px;font-weight:400;border:none;background:none;color:var(--text2);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all 0.2s}
+.nav-tab.active{color:var(--text);border-bottom-color:var(--text);font-weight:500}
+
+/* LAYOUT */
+.page{display:none;max-width:900px;margin:0 auto;padding:24px 16px 80px}
+.page.active{display:block;animation:fadeIn 0.25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}}
+
+/* CARDS */
+.card{background:rgba(255,255,255,0.60);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.65);border-radius:var(--radius);padding:20px;margin-bottom:14px;box-shadow:0 4px 24px rgba(0,0,0,0.09),0 1px 0 rgba(255,255,255,0.75) inset}
+.card-sm{padding:14px}
+.card-title{font-size:12px;font-weight:500;letter-spacing:0.05em;text-transform:uppercase;color:var(--text2);margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.card-title svg{flex-shrink:0;opacity:0.7}
+
+/* HEART ALERT */
+.heart-banner{background:rgba(255,240,240,0.65);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(254,202,202,0.8);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px;display:flex;gap:12px;align-items:flex-start}
+.heart-banner-icon{font-size:28px;line-height:1;flex-shrink:0}
+.heart-banner-title{font-family:'DM Serif Display',serif;font-size:16px;color:var(--red);margin-bottom:4px}
+.heart-banner-text{font-size:13px;color:var(--text2);line-height:1.6}
+
+/* STAT BOXES */
+.stat{background:rgba(190,193,195,0.45);border:1px solid rgba(255,255,255,0.5);border-radius:var(--radius-sm);padding:12px 14px;text-align:center}
+.stat-val{font-family:'DM Serif Display',serif;font-size:26px;color:var(--text)}
+.stat-lbl{font-size:11px;color:var(--text2);margin-top:2px}
+.stat-unit{font-size:13px;color:var(--text2)}
+
+/* RING */
+.ring-wrap{display:flex;flex-direction:column;align-items:center;padding:8px 0}
+.ring-rel{position:relative;width:130px;height:130px}
+.ring-rel svg{transform:rotate(-90deg)}
+.ring-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.ring-kcal{font-family:'DM Serif Display',serif;font-size:24px}
+.ring-sub{font-size:11px;color:var(--text2)}
+
+/* MACROS */
+.macro-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.macro-lbl{font-size:12px;color:var(--text2);width:80px;flex-shrink:0}
+.macro-track{flex:1;height:7px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.macro-fill{height:100%;border-radius:4px;transition:width 0.4s}
+.macro-val{font-size:11px;color:var(--text2);width:70px;text-align:right;flex-shrink:0}
+
+/* FORMS */
+label{font-size:13px;color:var(--text2);display:block;margin-bottom:4px;margin-top:10px}
+label:first-child{margin-top:0}
+input[type=text],input[type=number],input[type=date],select,textarea{
+  width:100%;border:1px solid rgba(160,162,164,0.5);border-radius:var(--radius-sm);
+  padding:9px 12px;font-size:14px;font-family:'DM Sans',sans-serif;
+  background:rgba(215,217,219,0.55);color:var(--text);outline:none;transition:border 0.2s;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+input:focus,select:focus,textarea:focus{border-color:rgba(100,102,104,0.7);background:rgba(225,227,229,0.7)}
+textarea{resize:vertical;min-height:80px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+
+/* BUTTONS */
+.btn{border:1px solid rgba(160,162,164,0.55);border-radius:var(--radius-sm);padding:9px 16px;
+  font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;
+  background:rgba(215,217,219,0.6);color:var(--text);transition:all 0.15s;display:inline-flex;align-items:center;gap:6px;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.btn:hover{background:rgba(200,202,204,0.75)}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:rgba(28,30,31,0.85);color:#FFF;border-color:rgba(0,0,0,0.5)}
+.btn-primary:hover{background:rgba(28,30,31,0.95)}
+.btn-full{width:100%;justify-content:center}
+.btn-red{background:rgba(192,57,43,0.85);color:#FFF;border-color:rgba(192,57,43,0.6)}
+.btn-red:hover{background:rgba(192,57,43,0.95)}
+.btn-sm{padding:6px 11px;font-size:12px}
+.btn-icon{padding:6px 8px;line-height:1}
+
+/* PILLS / BADGES */
+.badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500}
+.badge-green{background:var(--green-bg);color:var(--green)}
+.badge-red{background:var(--red-bg);color:var(--red)}
+.badge-amber{background:var(--amber-bg);color:var(--amber)}
+.badge-blue{background:var(--blue-bg);color:var(--blue)}
+
+/* MED PILLS */
+.med-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.med-item:last-child{border-bottom:none}
+.med-check{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--border2);
+  background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s}
+.med-check.done{background:var(--green);border-color:var(--green);color:#FFF}
+.med-name{font-size:14px}
+.med-time{font-size:12px;color:var(--text2)}
+.med-del{background:none;border:none;color:var(--text3);cursor:pointer;padding:4px;font-size:16px;line-height:1}
+
+/* FOOD LIST */
+.food-item{display:flex;align-items:flex-start;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)}
+.food-item:last-child{border-bottom:none}
+.food-info-name{font-size:14px}
+.food-info-sub{font-size:12px;color:var(--text2);margin-top:1px}
+.food-kcal{font-size:14px;font-weight:500;white-space:nowrap}
+
+/* MEAL TABS */
+.meal-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.meal-tab{font-size:12px;padding:5px 12px;border:1px solid var(--border2);
+  border-radius:20px;background:none;color:var(--text2);cursor:pointer;transition:all 0.15s}
+.meal-tab.active{background:var(--text);color:#FFF;border-color:var(--text)}
+
+/* AI BOX */
+.ai-box{background:rgba(195,198,200,0.45);border:1px solid rgba(255,255,255,0.5);border-radius:var(--radius-sm);padding:14px 16px;
+  font-size:13px;line-height:1.7;color:var(--text);margin-top:10px;min-height:50px}
+.ai-loading{display:flex;align-items:center;gap:8px;color:var(--text2);font-size:13px}
+.dots span{display:inline-block;animation:blink 1.4s infinite}
+.dots span:nth-child(2){animation-delay:0.2s}
+.dots span:nth-child(3){animation-delay:0.4s}
+@keyframes blink{0%,80%,100%{opacity:0.2}40%{opacity:1}}
+
+/* PROGRESS BAR */
+.progress-outer{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;margin:6px 0}
+.progress-inner{height:100%;border-radius:4px;transition:width 0.5s}
+
+/* HISTORY */
+.history-row{padding:10px 0;border-bottom:1px solid var(--border)}
+.history-row:last-child{border-bottom:none}
+.history-date{font-size:12px;color:var(--text2);margin-bottom:3px}
+.history-data{display:flex;justify-content:space-between;align-items:center}
+
+/* CONDITION TAG */
+.condition-tag{display:inline-flex;align-items:center;gap:6px;background:var(--red-bg);
+  border:1px solid #FECACA;border-radius:20px;padding:5px 12px;font-size:13px;
+  color:var(--red);margin:3px 3px 3px 0}
+.condition-tag button{background:none;border:none;color:var(--red);cursor:pointer;font-size:14px;line-height:1;opacity:0.7;padding:0 0 0 4px}
+
+/* DISCLAIMER */
+.disclaimer{background:var(--amber-bg);border:1px solid #FDE68A;border-radius:var(--radius-sm);
+  padding:12px 14px;font-size:12px;color:var(--amber);line-height:1.6;margin-top:10px}
+
+/* WEIGHT */
+.weight-big{font-family:'DM Serif Display',serif;font-size:42px;line-height:1}
+.weight-unit{font-size:16px;color:var(--text2)}
+
+/* WEEK TABS */
+.week-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.week-tab{flex:1;min-width:36px;padding:7px 4px;font-size:12px;font-weight:500;border:1px solid var(--border2);
+  border-radius:var(--radius-sm);background:rgba(215,217,219,0.5);color:var(--text2);cursor:pointer;
+  text-align:center;transition:all 0.15s;backdrop-filter:blur(4px)}
+.week-tab:hover{background:rgba(200,202,204,0.7)}
+.week-tab.active{background:rgba(28,30,31,0.85);color:#FFF;border-color:rgba(0,0,0,0.4)}
+.week-tab.has-data{border-color:var(--green);color:var(--green)}
+.week-tab.active.has-data{background:var(--green);color:#FFF;border-color:var(--green)}
+
+/* MEAL SECTION */
+.meal-section{margin-bottom:14px}
+.meal-section-title{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;
+  color:var(--text2);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.meal-food-row{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.meal-food-row input{flex:1}
+.meal-food-row .kcal-badge{font-size:11px;color:var(--text2);white-space:nowrap;min-width:55px;text-align:right}
+.day-total{display:flex;justify-content:space-between;align-items:center;
+  padding:8px 10px;background:rgba(195,198,200,0.35);border-radius:var(--radius-sm);
+  margin-top:6px;font-size:13px}
+.day-total-kcal{font-weight:500;font-size:15px}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-brand"><span class="heart-icon">♥</span> NutriMed</div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('azi')" id="tab-azi">Azi</button>
+      <button class="nav-tab" onclick="showPage('dieta')" id="tab-dieta">Dieta mea</button>
+      <button class="nav-tab" onclick="showPage('medicamente')" id="tab-medicamente">Medicamente</button>
+      <button class="nav-tab" onclick="showPage('sanatate')" id="tab-sanatate">Sănătate</button>
+      <button class="nav-tab" onclick="showPage('jurnal')" id="tab-jurnal">Jurnal</button>
+      <button class="nav-tab" onclick="showPage('profil')" id="tab-profil">Profil</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== AZI ===================== -->
+<div class="page active" id="page-azi">
+
+  <div id="heart-banner" class="heart-banner" style="display:none">
+    <div class="heart-banner-icon">🫀</div>
+    <div>
+      <div class="heart-banner-title" style="color:var(--text2)">Regim post-infarct activ</div>
+      <div class="heart-banner-text" id="heart-banner-text">Ai înregistrat antecedente cardiace. Recomandările AI iau în considerare dieta cardio-protectoare și medicamentele tale.</div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:14px">
+    <div class="card card-sm" style="margin-bottom:0">
+      <div class="ring-wrap">
+        <div class="ring-rel">
+          <svg width="130" height="130" viewBox="0 0 130 130">
+            <circle cx="65" cy="65" r="54" fill="none" stroke="#F0EDE6" stroke-width="11"/>
+            <circle cx="65" cy="65" r="54" fill="none" stroke="#2D7A4F" stroke-width="11"
+              stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="339.3" id="cal-ring"/>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-kcal" id="cal-consumed">0</div>
+            <div class="ring-sub">kcal</div>
+          </div>
+        </div>
+        <div style="text-align:center;margin-top:6px">
+          <div style="font-size:12px;color:var(--text2)">Din <strong id="cal-target-d">1800</strong> kcal</div>
+          <div style="font-size:12px;color:var(--text2)">Rămase: <strong id="cal-rem">1800</strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="card card-sm" style="margin-bottom:0">
+      <div class="card-title">Macronutrienți</div>
+      <div class="macro-row">
+        <span class="macro-lbl">Proteine</span>
+        <div class="macro-track"><div class="macro-fill" id="prot-bar" style="width:0%;background:#2D7A4F"></div></div>
+        <span class="macro-val" id="prot-val">0/80g</span>
+      </div>
+      <div class="macro-row">
+        <span class="macro-lbl">Carbohidrați</span>
+        <div class="macro-track"><div class="macro-fill" id="carb-bar" style="width:0%;background:#1B5FA8"></div></div>
+        <span class="macro-val" id="carb-val">0/180g</span>
+      </div>
+      <div class="macro-row">
+        <span class="macro-lbl">Grăsimi</span>
+        <div class="macro-track"><div class="macro-fill" id="fat-bar" style="width:0%;background:#B45309"></div></div>
+        <span class="macro-val" id="fat-val">0/55g</span>
+      </div>
+      <div class="macro-row">
+        <span class="macro-lbl">Sodiu</span>
+        <div class="macro-track"><div class="macro-fill" id="sodium-bar" style="width:0%;background:#C0392B"></div></div>
+        <span class="macro-val" id="sodium-val">0/1500mg</span>
+      </div>
+      <div class="macro-row">
+        <span class="macro-lbl">Fibre</span>
+        <div class="macro-track"><div class="macro-fill" id="fiber-bar" style="width:0%;background:#7C3AED"></div></div>
+        <span class="macro-val" id="fiber-val">0/30g</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Adaugă ce ai mâncat
+    </div>
+    <div class="meal-tabs">
+      <button class="meal-tab active" onclick="selMeal(this,'dimineata')">🌅 Dimineață</button>
+      <button class="meal-tab" onclick="selMeal(this,'pranz')">☀️ Prânz</button>
+      <button class="meal-tab" onclick="selMeal(this,'cina')">🌙 Cină</button>
+      <button class="meal-tab" onclick="selMeal(this,'gustare')">🍎 Gustare</button>
+    </div>
+    <div class="row3">
+      <input type="text" id="food-in" placeholder="Ex: piept de pui, salată, pâine...">
+      <input type="number" id="qty-in" placeholder="Cantitate (g)">
+      <button class="btn btn-primary" onclick="addFood(this)">+ Adaugă</button>
+    </div>
+    <div id="foods-list" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg>
+      Analiză AI — ce îți mai lipsește azi
+    </div>
+    <button class="btn btn-primary btn-full" onclick="getAIAnalysis()">
+      ✨ Analizează și completează ziua
+    </button>
+    <div id="ai-analysis" style="display:none" class="ai-box"></div>
+  </div>
+</div>
+
+<!-- ===================== DIETA MEA ===================== -->
+<div class="page" id="page-dieta">
+
+  <div class="card">
+    <div class="card-title">⚙️ Setări generale dietă</div>
+    <div class="row2">
+      <div>
+        <label>Calorii zilnice țintă</label>
+        <input type="number" id="diet-kcal" placeholder="Ex: 1800">
+      </div>
+      <div>
+        <label>Alimente interzise / de evitat</label>
+        <input type="text" id="diet-forbidden" placeholder="sare, prăjeli, mezeluri...">
+      </div>
+    </div>
+    <label>Alimente permise</label>
+    <input type="text" id="diet-allowed" placeholder="pui, pește, legume, fructe, ovăz...">
+    <button class="btn btn-primary" style="margin-top:12px" onclick="saveDietSettings()">💾 Salvează setări</button>
+    <div id="diet-settings-msg" style="display:none;color:var(--green);font-size:13px;margin-top:6px">✓ Setări salvate!</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📅 Plan săptămânal</div>
+    <div class="week-tabs" id="week-tabs"></div>
+    <div id="week-day-editor" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">👁️ Rezumat săptămână</div>
+    <div id="week-summary"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">✨ Analiză AI plan săptămânal</div>
+    <button class="btn btn-primary btn-full" onclick="analyzeWeekDiet()">Analizează planul cu AI</button>
+    <div id="diet-ai-box" style="display:none;margin-top:12px" class="ai-box"></div>
+  </div>
+
+</div>
+
+<!-- ===================== MEDICAMENTE ===================== -->
+<div class="page" id="page-medicamente">
+  <div class="heart-banner">
+    <div class="heart-banner-icon">💊</div>
+    <div>
+      <div class="heart-banner-title">Medicamentele tale cardiace</div>
+      <div class="heart-banner-text">Sevicar 40/5 (Olmesartan+Amlodipina) — antihipertensiv. Mononitron 60 (Isosorbid mononitrat) — antianginos. Luate zilnic, la ore fixe.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💊 Medicamente de azi — <span id="med-date-title"></span></div>
+    <div id="meds-list"></div>
+    <div style="margin-top:12px">
+      <div class="row3">
+        <input type="text" id="med-name-in" placeholder="Medicament (ex: Aspirină 100mg)">
+        <input type="text" id="med-time-in" placeholder="Ora (ex: 08:00)">
+        <button class="btn btn-primary" onclick="addMed()">+ Add</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔬 Interacțiuni medicamente — alimente</div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:10px">Verifică dacă ce ai mâncat azi interacționează cu medicamentele tale.</p>
+    <button class="btn btn-primary btn-full" onclick="checkInteractions()">✨ Verifică interacțiuni cu AI</button>
+    <div id="interactions-box" style="display:none;margin-top:10px" class="ai-box"></div>
+    <div class="disclaimer">⚠️ Consultați medicul sau farmacistul pentru informații precise despre interacțiuni.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📅 Toate medicamentele (lista permanentă)</div>
+    <div id="perm-meds-list"></div>
+    <div style="margin-top:10px;display:flex;gap:8px">
+      <input type="text" id="perm-med-in" placeholder="Medicament permanent..." style="flex:1">
+      <button class="btn btn-primary" onclick="addPermMed()">+ Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SĂNĂTATE ===================== -->
+<div class="page" id="page-sanatate">
+  <div class="card">
+    <div class="card-title">🫀 Boli și afecțiuni înregistrate</div>
+    <div id="conditions-list" style="margin-bottom:12px">
+      <div style="color:var(--text2);font-size:13px">Nicio afecțiune înregistrată.</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <input type="text" id="condition-in" placeholder="Ex: infarct miocardic, diabet, hipertensiune..." style="flex:1">
+      <button class="btn btn-red" onclick="addCondition()">+ Adaugă</button>
+    </div>
+    <p style="font-size:12px;color:var(--text2);margin-top:8px">AI-ul va ține cont de aceste afecțiuni în toate recomandările.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 Analize medicale (valori de referință)</div>
+    <div class="grid2">
+      <div>
+        <label>Tensiune sistolică (mmHg)</label>
+        <input type="number" id="bp-sys" placeholder="ex: 120">
+      </div>
+      <div>
+        <label>Tensiune diastolică (mmHg)</label>
+        <input type="number" id="bp-dia" placeholder="ex: 80">
+      </div>
+      <div>
+        <label>Colesterol total (mg/dL)</label>
+        <input type="number" id="chol" placeholder="ex: 180">
+      </div>
+      <div>
+        <label>LDL colesterol (mg/dL)</label>
+        <input type="number" id="ldl" placeholder="ex: 100">
+      </div>
+      <div>
+        <label>Trigliceride (mg/dL)</label>
+        <input type="number" id="trig" placeholder="ex: 150">
+      </div>
+      <div>
+        <label>Glicemie (mg/dL)</label>
+        <input type="number" id="glucose" placeholder="ex: 95">
+      </div>
+    </div>
+    <button class="btn btn-primary" style="margin-top:12px" onclick="saveHealth()">💾 Salvează valorile</button>
+    <button class="btn" style="margin-top:8px;margin-left:8px" onclick="analyzeHealth()">✨ Interpretează cu AI</button>
+    <div id="health-ai-box" style="display:none;margin-top:10px" class="ai-box"></div>
+    <div id="health-saved-msg" style="display:none;color:var(--green);font-size:13px;margin-top:8px">✓ Valori salvate!</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚖️ Greutate actuală</div>
+    <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:12px">
+      <span class="weight-big" id="weight-disp">--</span>
+      <span class="weight-unit">kg</span>
+      <span style="font-size:13px;color:var(--text2)">/ obiectiv: <strong id="goal-disp">--</strong> kg</span>
+    </div>
+    <div class="progress-outer">
+      <div class="progress-inner" id="weight-prog" style="width:0%;background:var(--green)"></div>
+    </div>
+    <div id="weight-diff-text" style="font-size:13px;color:var(--text2);margin-bottom:12px"></div>
+    <div style="display:flex;gap:8px">
+      <input type="number" id="weight-in" placeholder="Greutate azi (kg)" step="0.1" style="flex:1">
+      <button class="btn btn-primary" onclick="logWeight()">Salvează</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== JURNAL ===================== -->
+<div class="page" id="page-jurnal">
+  <div class="card">
+    <div class="card-title">📅 Jurnal zilnic (ultimele 14 zile)</div>
+    <div id="journal-list">
+      <div style="color:var(--text2);font-size:13px">Niciun jurnal încă.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">📝 Notă zilnică</div>
+    <textarea id="daily-note" placeholder="Cum te-ai simțit azi? Dureri, oboseală, stare generală..."></textarea>
+    <button class="btn btn-primary" style="margin-top:10px" onclick="saveNote()">Salvează nota</button>
+    <div id="note-saved-msg" style="display:none;color:var(--green);font-size:13px;margin-top:6px">✓ Notă salvată!</div>
+  </div>
+</div>
+
+<!-- ===================== PROFIL ===================== -->
+<div class="page" id="page-profil">
+  <div class="card">
+    <div class="card-title">👤 Profilul meu</div>
+    <div class="row2">
+      <div>
+        <label>Greutate actuală (kg)</label>
+        <input type="number" id="p-weight" placeholder="ex: 80" step="0.1">
+      </div>
+      <div>
+        <label>Înălțime (cm)</label>
+        <input type="number" id="p-height" placeholder="ex: 170">
+      </div>
+      <div>
+        <label>Vârstă (ani)</label>
+        <input type="number" id="p-age" placeholder="ex: 55">
+      </div>
+      <div>
+        <label>Sex</label>
+        <select id="p-sex">
+          <option value="m">Bărbat</option>
+          <option value="f">Femeie</option>
+        </select>
+      </div>
+    </div>
+    <label>Nivel activitate fizică</label>
+    <select id="p-activity">
+      <option value="1.2">Sedentar (fără sport)</option>
+      <option value="1.375">Ușor activ (mers pe jos)</option>
+      <option value="1.55" selected>Moderat activ (3x/săpt)</option>
+      <option value="1.725">Activ (5x/săpt)</option>
+    </select>
+    <label>Greutate dorită (kg)</label>
+    <input type="number" id="p-goal" placeholder="ex: 70" step="0.1">
+    <label>Obiectiv</label>
+    <select id="p-mode">
+      <option value="diet">Slăbire (dietă)</option>
+      <option value="maintain">Menținere greutate</option>
+      <option value="cardiac">Dietă cardio-protectoare</option>
+    </select>
+    <button class="btn btn-primary btn-full" style="margin-top:16px" onclick="saveProfile()">💾 Salvează profilul</button>
+    <div id="profile-saved-msg" style="display:none;color:var(--green);font-size:13px;margin-top:8px"></div>
+  </div>
+
+  <div class="card" style="border:2px solid var(--green)">
+    <div class="card-title" style="font-size:14px;color:var(--green)">🔑 Cheie API Google Gemini (GRATUITĂ)</div>
+    <div style="background:var(--green-bg);border-radius:var(--radius-sm);padding:12px;margin-bottom:12px;font-size:13px;line-height:1.7">
+      <strong>Cum obții cheia gratuită:</strong><br>
+      1. Deschide <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--blue);font-weight:500">aistudio.google.com/apikey</a><br>
+      2. Loghează-te cu contul Google<br>
+      3. Click <strong>"Create API key"</strong><br>
+      4. Copiaz-o și lipește-o mai jos
+    </div>
+    <label style="font-size:13px;color:var(--text2);margin-bottom:6px;display:block">Lipește cheia ta aici (începe cu AIza...):</label>
+    <textarea id="api-key-in" rows="3" placeholder="AIzaSy..." style="font-family:monospace;font-size:12px;word-break:break-all"></textarea>
+    <button class="btn btn-primary btn-full" style="margin-top:10px" onclick="saveApiKey()">💾 Salvează cheia</button>
+    <div id="api-saved-msg" style="display:none;color:var(--green);font-size:13px;margin-top:6px;text-align:center">✓ Cheie salvată! AI-ul este activ.</div>
+    <div id="api-key-status" style="margin-top:8px;font-size:13px;text-align:center"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="color:var(--red)">🗑️ Date</div>
+    <button class="btn btn-red" onclick="clearAll()">Șterge toate datele</button>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────
+const STORE = 'nutrimed_v2';
+let S = {
+  foods: [], meds: [], permMeds: [], conditions: [],
+  profile: {}, diet: {}, health: {}, weightLog: [], journal: [],
+  calorieTarget: 1800, macros: {prot:80,carb:180,fat:55,sodium:1500,fiber:30},
+  currentMeal: 'dimineata', apiKey: ''
+};
+
+// Pre-load default cardiac medications
+const DEFAULT_MEDS = [
+  {id:1, name:'Sevicar 40/5 (Olmesartan+Amlodipina)', time:'08:00', permanent:true},
+  {id:2, name:'Mononitron 60 (Isosorbid mononitrat)', time:'08:00', permanent:true}
+];
+const DEFAULT_CONDITIONS = ['Infarct miocardic'];
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE);
+    if (raw) S = {...S, ...JSON.parse(raw)};
+    else {
+      // First run defaults
+      S.permMeds = DEFAULT_MEDS;
+      S.conditions = DEFAULT_CONDITIONS;
+      S.calorieTarget = 1800;
+    }
+  } catch(e) {}
+  renderAll();
+}
+
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify(S)); } catch(e) {}
+}
+
+function todayStr() {
+  return new Date().toISOString().split('T')[0];
+}
+
+// ─── NAVIGATION ─────────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'jurnal') renderJournal();
+  if (name === 'medicamente') renderMeds();
+  if (name === 'sanatate') renderConditions();
+  if (name === 'dieta') renderDietPage();
+}
+
+// ─── API ─────────────────────────────────────────────────────────────────
+async function callAI(userPrompt, sysPrompt) {
+  const key = S.apiKey;
+  if (!key) {
+    return '⚠️ Lipsă cheie API Google. Mergi la tab-ul "Profil" și lipește cheia ta Google Gemini.';
+  }
+  const fullPrompt = (sysPrompt ? sysPrompt + '\n\n' : 'Ești nutriționist și cardiolog expert. Răspunzi în română, concis și practic.\n\n') + userPrompt;
+  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + key, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: fullPrompt }] }],
+      generationConfig: { maxOutputTokens: 1200, temperature: 0.7 }
+    })
+  });
+  const data = await res.json();
+  if (data.error) return '❌ Eroare API Google: ' + data.error.message;
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || 'Fără răspuns.';
+}
+
+function showLoading(el) {
+  el.style.display = 'block';
+  el.innerHTML = `<div class="ai-loading">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/></svg>
+    Analizez cu AI... <span class="dots"><span>.</span><span>.</span><span>.</span></span>
+  </div>`;
+}
+const style = document.createElement('style');
+style.textContent = '@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}';
+document.head.appendChild(style);
+
+// ─── FOODS ───────────────────────────────────────────────────────────────
+function selMeal(btn, meal) {
+  document.querySelectorAll('.meal-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  S.currentMeal = meal;
+}
+
+async function addFood(btn) {
+  const name = document.getElementById('food-in').value.trim();
+  const qty = document.getElementById('qty-in').value.trim();
+  if (!name) return;
+
+  btn.textContent = '...';
+  btn.disabled = true;
+
+  const contextDiet = S.diet.desc ? `Dieta utilizatorului: ${S.diet.desc}` : '';
+  const contextCond = S.conditions.length ? `Afecțiuni: ${S.conditions.join(', ')}` : '';
+
+  const prompt = `Aliment: "${name}"${qty ? ', cantitate: '+qty+'g' : ''}.
+${contextCond}
+Răspunde STRICT cu JSON valid, fără text extra, fără markdown:
+{"name":"(maxim 35 caractere)","calories":NUMBER,"protein":NUMBER,"carbs":NUMBER,"fat":NUMBER,"sodium":NUMBER,"fiber":NUMBER,"qty":NUMBER,"unit":"g"}
+Dacă nu e specificată cantitatea, folosește o porție tipică românească.
+Sodium în mg, fiber în g, restul în g.`;
+
+  try {
+    const text = await callAI(prompt, 'Ești expert nutriționist. Răspunzi EXCLUSIV cu JSON valid, niciun alt text.');
+    const clean = text.replace(/```json|```/g,'').trim();
+    const food = JSON.parse(clean);
+    food.meal = S.currentMeal;
+    food.id = Date.now();
+    food.date = todayStr();
+    S.foods.push(food);
+    save();
+    renderFoods();
+    renderMacros();
+    updateHeartBanner();
+    document.getElementById('food-in').value = '';
+    document.getElementById('qty-in').value = '';
+  } catch(e) {
+    alert('Eroare la calculul nutrițional. Verifică cheia API sau conexiunea.');
+  }
+
+  btn.textContent = '+ Adaugă';
+  btn.disabled = false;
+}
+
+function removeFood(id) {
+  S.foods = S.foods.filter(f => f.id !== id);
+  save(); renderFoods(); renderMacros();
+}
+
+function renderFoods() {
+  const today = S.foods.filter(f => f.date === todayStr());
+  const el = document.getElementById('foods-list');
+  if (!today.length) { el.innerHTML = ''; return; }
+
+  const meals = {dimineata:'🌅 Dimineață',pranz:'☀️ Prânz',cina:'🌙 Cină',gustare:'🍎 Gustare'};
+  const grouped = {};
+  today.forEach(f => { if(!grouped[f.meal]) grouped[f.meal]=[]; grouped[f.meal].push(f); });
+
+  let html = '';
+  Object.keys(grouped).forEach(m => {
+    html += `<div style="font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 4px;">${meals[m]||m}</div>`;
+    grouped[m].forEach(f => {
+      html += `<div class="food-item">
+        <div>
+          <div class="food-info-name">${f.name}</div>
+          <div class="food-info-sub">${f.qty}${f.unit||'g'} · P:${f.protein}g C:${f.carbs}g G:${f.fat}g Na:${f.sodium||0}mg</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="food-kcal">${f.calories} kcal</span>
+          <button class="med-del" onclick="removeFood(${f.id})">×</button>
+        </div>
+      </div>`;
+    });
+  });
+  el.innerHTML = html;
+}
+
+function renderMacros() {
+  const today = S.foods.filter(f => f.date === todayStr());
+  const T = today.reduce((a,f) => ({
+    cal: a.cal+(f.calories||0), prot: a.prot+(f.protein||0),
+    carb: a.carb+(f.carbs||0), fat: a.fat+(f.fat||0),
+    sodium: a.sodium+(f.sodium||0), fiber: a.fiber+(f.fiber||0)
+  }), {cal:0,prot:0,carb:0,fat:0,sodium:0,fiber:0});
+
+  const tgt = S.calorieTarget;
+  const M = S.macros;
+  const pct = Math.min(1, T.cal / tgt);
+  const circ = 339.3;
+  document.getElementById('cal-ring').setAttribute('stroke-dashoffset', circ - pct*circ);
+  const ringColor = T.cal > tgt*1.05 ? '#C0392B' : T.cal > tgt*0.9 ? '#B45309' : '#2D7A4F';
+  document.getElementById('cal-ring').setAttribute('stroke', ringColor);
+  document.getElementById('cal-consumed').textContent = Math.round(T.cal);
+  document.getElementById('cal-target-d').textContent = tgt;
+  document.getElementById('cal-rem').textContent = Math.max(0, Math.round(tgt - T.cal));
+
+  const setMacro = (id, val, max, unit) => {
+    document.getElementById(id+'-bar').style.width = Math.min(100,(val/max)*100)+'%';
+    document.getElementById(id+'-val').textContent = `${Math.round(val)}/${max}${unit}`;
+  };
+  setMacro('prot', T.prot, M.prot, 'g');
+  setMacro('carb', T.carb, M.carb, 'g');
+  setMacro('fat', T.fat, M.fat, 'g');
+  setMacro('sodium', T.sodium, M.sodium, 'mg');
+  setMacro('fiber', T.fiber, M.fiber, 'g');
+}
+
+async function getAIAnalysis() {
+  const box = document.getElementById('ai-analysis');
+  showLoading(box);
+
+  const today = S.foods.filter(f => f.date === todayStr());
+  const T = today.reduce((a,f) => ({
+    cal: a.cal+(f.calories||0), prot: a.prot+(f.protein||0),
+    carb: a.carb+(f.carbs||0), fat: a.fat+(f.fat||0),
+    sodium: a.sodium+(f.sodium||0), fiber: a.fiber+(f.fiber||0)
+  }), {cal:0,prot:0,carb:0,fat:0,sodium:0,fiber:0});
+
+  const medsToday = [...S.permMeds, ...S.meds.filter(m=>m.date===todayStr())].map(m=>m.name);
+  const conditions = S.conditions.join(', ') || 'infarct miocardic';
+  const diet = S.diet.desc || 'dietă cardio-protectoare';
+  const forbidden = S.diet.forbidden || 'sare în exces, grăsimi saturate, prăjeli, alcool';
+
+  const prompt = `PROFIL PACIENT:
+- Afecțiuni: ${conditions}
+- Medicamente: ${medsToday.join(', ')}
+- Dieta urmată: ${diet}
+- Alimente de evitat: ${forbidden}
+- Calorii țintă: ${S.calorieTarget} kcal/zi
+
+CE A MÂNCAT AZI:
+${today.map(f=>`- ${f.name} (${f.meal}): ${f.calories}kcal`).join('\n')||'- Nimic înregistrat'}
+
+TOTALURI AZI: ${Math.round(T.cal)} kcal | Proteine: ${Math.round(T.prot)}g | Carbo: ${Math.round(T.carb)}g | Grăsimi: ${Math.round(T.fat)}g | Sodiu: ${Math.round(T.sodium)}mg | Fibre: ${Math.round(T.fiber)}g
+
+RĂMASE: ${Math.max(0,S.calorieTarget-Math.round(T.cal))} kcal
+
+SARCINA TA:
+1. Analizează ce a mâncat și ce îi lipsește (nutrienți deficitari)
+2. Ținând cont STRICT de afecțiunile cardiace și medicamentele sale, sugerează 2-3 variante de mese/gustări pentru restul zilei, cu calorii estimate
+3. Menționează orice avertisment specific (sodiu prea mare, grăsimi saturate, interacțiuni cu Mononitronul sau Sevicarul)
+4. Fii concis, practic, cu porții concrete`;
+
+  try {
+    const text = await callAI(prompt,
+      'Ești cardiolog și nutriționist specializat în dieta post-infarct. Dai recomandări în română, practice, cu porții și calorii estimate. Ești atent la interacțiunile cu medicamentele cardiace.');
+    box.innerHTML = text.replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  } catch(e) {
+    box.innerHTML = '❌ Eroare. Verifică cheia API în Profil.';
+  }
+
+  saveTodayJournal();
+}
+
+// ─── DIET ────────────────────────────────────────────────────────────────
+// ─── DIET WEEKLY ──────────────────────────────────────────────────────────
+const DAYS = ['Luni','Marți','Miercuri','Joi','Vineri','Sâmbătă','Duminică'];
+const MEALS_OF_DAY = ['dimineata','pranz','cina','gustare'];
+const MEAL_LABELS = {dimineata:'🌅 Dimineață',pranz:'☀️ Prânz',cina:'🌙 Cină',gustare:'🍎 Gustare'};
+let activeDayIdx = 0;
+
+function initWeekPlan() {
+  if (!S.diet.weekPlan) {
+    S.diet.weekPlan = DAYS.map(() => ({
+      dimineata: [{food:'',kcal:''}],
+      pranz:     [{food:'',kcal:''}],
+      cina:      [{food:'',kcal:''}],
+      gustare:   [{food:'',kcal:''}]
+    }));
+  }
+}
+
+function saveDietSettings() {
+  S.diet.kcal = parseInt(document.getElementById('diet-kcal').value) || 1800;
+  S.diet.allowed = document.getElementById('diet-allowed').value;
+  S.diet.forbidden = document.getElementById('diet-forbidden').value;
+  S.calorieTarget = S.diet.kcal;
+  save();
+  const msg = document.getElementById('diet-settings-msg');
+  msg.style.display = 'block';
+  setTimeout(() => msg.style.display = 'none', 2500);
+  renderWeekSummary();
+}
+
+function renderWeekTabs() {
+  initWeekPlan();
+  const container = document.getElementById('week-tabs');
+  if (!container) return;
+  // Highlight today's day (0=Mon ... 6=Sun, JS getDay: 0=Sun,1=Mon...)
+  const todayDayIdx = (new Date().getDay() + 6) % 7;
+  container.innerHTML = DAYS.map((d, i) => {
+    const dayData = S.diet.weekPlan[i];
+    const hasData = dayData && MEALS_OF_DAY.some(m => dayData[m] && dayData[m].some(r => r.food.trim()));
+    const isToday = i === todayDayIdx;
+    return `<button class="week-tab ${i === activeDayIdx ? 'active' : ''} ${hasData ? 'has-data' : ''}"
+      onclick="selectWeekDay(${i})" title="${d}${isToday?' (azi)':''}">
+      ${d.substring(0,3)}${isToday ? ' •' : ''}
+    </button>`;
+  }).join('');
+}
+
+function selectWeekDay(idx) {
+  // Save current day edits before switching
+  saveCurrentDayEdits();
+  activeDayIdx = idx;
+  renderWeekTabs();
+  renderDayEditor();
+}
+
+function saveCurrentDayEdits() {
+  initWeekPlan();
+  MEALS_OF_DAY.forEach(meal => {
+    const rows = document.querySelectorAll(`.meal-food-input[data-meal="${meal}"]`);
+    const kcalInputs = document.querySelectorAll(`.meal-kcal-input[data-meal="${meal}"]`);
+    if (!rows.length) return;
+    S.diet.weekPlan[activeDayIdx][meal] = Array.from(rows).map((inp, i) => ({
+      food: inp.value,
+      kcal: kcalInputs[i] ? kcalInputs[i].value : ''
+    })).filter(r => r.food.trim() || r.kcal);
+    if (!S.diet.weekPlan[activeDayIdx][meal].length)
+      S.diet.weekPlan[activeDayIdx][meal] = [{food:'',kcal:''}];
+  });
+  save();
+}
+
+function renderDayEditor() {
+  initWeekPlan();
+  const container = document.getElementById('week-day-editor');
+  if (!container) return;
+  const day = S.diet.weekPlan[activeDayIdx];
+  const tgt = S.diet.kcal || 1800;
+
+  let html = `<div style="font-size:15px;font-weight:500;margin-bottom:12px;display:flex;align-items:center;gap:8px">
+    📅 ${DAYS[activeDayIdx]}
+    <span style="font-size:12px;font-weight:400;color:var(--text2)">— completează mesele zilei</span>
+  </div>`;
+
+  MEALS_OF_DAY.forEach(meal => {
+    const rows = day[meal] || [{food:'',kcal:''}];
+    html += `<div class="meal-section">
+      <div class="meal-section-title">${MEAL_LABELS[meal]}</div>`;
+    rows.forEach((r, ri) => {
+      html += `<div class="meal-food-row">
+        <input type="text" class="meal-food-input" data-meal="${meal}" data-row="${ri}"
+          value="${r.food || ''}" placeholder="Ex: piept de pui 150g, salată..."
+          oninput="onMealInput()" style="font-size:13px">
+        <input type="number" class="meal-kcal-input" data-meal="${meal}" data-row="${ri}"
+          value="${r.kcal || ''}" placeholder="kcal" style="width:68px;font-size:13px"
+          oninput="updateDayTotal()">
+        <button onclick="removeMealRow('${meal}',${ri})" style="background:none;border:none;color:var(--text2);cursor:pointer;font-size:16px;padding:0 4px;flex-shrink:0">×</button>
+      </div>`;
+    });
+    html += `<button class="btn btn-sm" onclick="addMealRow('${meal}')" style="margin-top:4px;font-size:12px">+ rând</button>
+    </div>`;
+  });
+
+  // Day total
+  const totalKcal = calcDayKcal(activeDayIdx);
+  const pct = Math.round((totalKcal / tgt) * 100);
+  const barColor = totalKcal > tgt * 1.05 ? 'var(--red)' : totalKcal > tgt * 0.9 ? '#B45309' : 'var(--green)';
+  html += `<div class="day-total">
+    <span style="color:var(--text2)">Total zi</span>
+    <div style="text-align:right">
+      <span class="day-total-kcal" id="day-total-kcal">${totalKcal}</span>
+      <span style="font-size:12px;color:var(--text2)"> / ${tgt} kcal (${pct}%)</span>
+    </div>
+  </div>
+  <div class="progress-outer" style="margin-top:6px">
+    <div class="progress-inner" style="width:${Math.min(100,pct)}%;background:${barColor}"></div>
+  </div>`;
+
+  html += `<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="saveDayPlan()">💾 Salvează ${DAYS[activeDayIdx]}</button>
+    <button class="btn" onclick="copyYesterdayPlan()">📋 Copiază de ieri</button>
+    <button class="btn" onclick="clearDayPlan()">🗑️ Șterge ziua</button>
+  </div>
+  <div id="day-saved-msg" style="display:none;color:var(--green);font-size:13px;margin-top:6px">✓ Salvat!</div>`;
+
+  container.innerHTML = html;
+}
+
+function onMealInput() {
+  // auto-save silently while typing
+  saveCurrentDayEdits();
+  renderWeekTabs();
+}
+
+function updateDayTotal() {
+  saveCurrentDayEdits();
+  const totalKcal = calcDayKcal(activeDayIdx);
+  const el = document.getElementById('day-total-kcal');
+  if (el) el.textContent = totalKcal;
+}
+
+function calcDayKcal(dayIdx) {
+  initWeekPlan();
+  const day = S.diet.weekPlan[dayIdx];
+  let total = 0;
+  MEALS_OF_DAY.forEach(m => {
+    (day[m] || []).forEach(r => { total += parseInt(r.kcal) || 0; });
+  });
+  return total;
+}
+
+function addMealRow(meal) {
+  saveCurrentDayEdits();
+  initWeekPlan();
+  S.diet.weekPlan[activeDayIdx][meal].push({food:'',kcal:''});
+  save();
+  renderDayEditor();
+}
+
+function removeMealRow(meal, ri) {
+  saveCurrentDayEdits();
+  initWeekPlan();
+  const rows = S.diet.weekPlan[activeDayIdx][meal];
+  if (rows.length > 1) rows.splice(ri, 1);
+  else rows[0] = {food:'',kcal:''};
+  save();
+  renderDayEditor();
+}
+
+function saveDayPlan() {
+  saveCurrentDayEdits();
+  renderWeekSummary();
+  renderWeekTabs();
+  const msg = document.getElementById('day-saved-msg');
+  if (msg) { msg.style.display = 'block'; setTimeout(() => msg.style.display = 'none', 2000); }
+}
+
+function copyYesterdayPlan() {
+  saveCurrentDayEdits();
+  initWeekPlan();
+  const prevIdx = (activeDayIdx + 6) % 7;
+  const prev = S.diet.weekPlan[prevIdx];
+  S.diet.weekPlan[activeDayIdx] = JSON.parse(JSON.stringify(prev));
+  save();
+  renderDayEditor();
+  renderWeekTabs();
+}
+
+function clearDayPlan() {
+  initWeekPlan();
+  S.diet.weekPlan[activeDayIdx] = {
+    dimineata:[{food:'',kcal:''}], pranz:[{food:'',kcal:''}],
+    cina:[{food:'',kcal:''}], gustare:[{food:'',kcal:''}]
+  };
+  save();
+  renderDayEditor();
+  renderWeekTabs();
+}
+
+function renderWeekSummary() {
+  initWeekPlan();
+  const container = document.getElementById('week-summary');
+  if (!container) return;
+  const tgt = S.diet.kcal || 1800;
+  let html = '';
+  const todayDayIdx = (new Date().getDay() + 6) % 7;
+
+  DAYS.forEach((d, i) => {
+    const day = S.diet.weekPlan[i];
+    const hasAny = MEALS_OF_DAY.some(m => day[m] && day[m].some(r => r.food.trim()));
+    if (!hasAny) return;
+    const total = calcDayKcal(i);
+    const pct = Math.round((total / tgt) * 100);
+    const col = total > tgt * 1.05 ? 'var(--red)' : total > tgt * 0.9 ? '#B45309' : 'var(--green)';
+    const isToday = i === todayDayIdx;
+
+    html += `<div style="padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="selectWeekDay(${i})">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font-size:13px;font-weight:500">${d}${isToday?' <span style="font-size:10px;color:var(--green)">azi</span>':''}</span>
+        <span style="font-size:13px;font-weight:500;color:${col}">${total ? total+' kcal' : '—'}</span>
+      </div>`;
+    if (total) {
+      html += `<div class="progress-outer" style="margin:0"><div class="progress-inner" style="width:${Math.min(100,pct)}%;background:${col}"></div></div>`;
+    }
+    // Show foods summary
+    const foods = MEALS_OF_DAY.flatMap(m => (day[m]||[]).map(r=>r.food).filter(f=>f.trim()));
+    if (foods.length) html += `<div style="font-size:11px;color:var(--text2);margin-top:3px">${foods.slice(0,4).join(', ')}${foods.length>4?' +'+( foods.length-4)+' mai multe':''}</div>`;
+    html += `</div>`;
+  });
+
+  container.innerHTML = html || '<div style="color:var(--text2);font-size:13px">Completează zilele din plan pentru a vedea rezumatul.</div>';
+}
+
+async function analyzeWeekDiet() {
+  const box = document.getElementById('diet-ai-box');
+  showLoading(box);
+  box.style.display = 'block';
+  saveCurrentDayEdits();
+  initWeekPlan();
+
+  const conditions = S.conditions.join(', ') || 'infarct miocardic';
+  const meds = S.permMeds.map(m=>m.name).join(', ');
+  const forbidden = S.diet.forbidden || 'sare în exces, grăsimi saturate';
+  const tgt = S.diet.kcal || 1800;
+
+  let planText = '';
+  DAYS.forEach((d, i) => {
+    const day = S.diet.weekPlan[i];
+    const foods = MEALS_OF_DAY.flatMap(m => (day[m]||[]).map(r => r.food ? `${r.food}${r.kcal?' ('+r.kcal+'kcal)':''}` : '').filter(Boolean));
+    if (foods.length) planText += `${d}: ${foods.join(', ')}\n`;
+  });
+
+  if (!planText) {
+    box.innerHTML = 'Completează mai întâi planul săptămânal pentru a putea fi analizat.';
+    return;
+  }
+
+  const prompt = `Pacient cu: ${conditions}
+Medicamente: ${meds}
+Alimente interzise: ${forbidden}
+Calorii țintă/zi: ${tgt} kcal
+
+PLAN SĂPTĂMÂNAL:
+${planText}
+
+Analizează planul:
+1. Este adecvat pentru regimul post-infarct?
+2. Care zile au deficite nutriționale importante?
+3. Ce ajustări specifice recomanzi pentru fiecare zi cu probleme?
+4. Există alimente care interacționează cu medicamentele sale?
+Fii concis și practic.`;
+
+  try {
+    const text = await callAI(prompt, 'Ești cardiolog nutriționist. Analizezi planuri săptămânale în română, practic și concis, ținând cont de regimul post-infarct.');
+    box.innerHTML = text.replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  } catch(e) {
+    box.innerHTML = '❌ Eroare API. Verifică cheia în Profil.';
+  }
+}
+
+function renderDietPage() {
+  initWeekPlan();
+  // Populate settings fields
+  if (S.diet.kcal) document.getElementById('diet-kcal').value = S.diet.kcal;
+  if (S.diet.allowed) document.getElementById('diet-allowed').value = S.diet.allowed;
+  if (S.diet.forbidden) document.getElementById('diet-forbidden').value = S.diet.forbidden;
+  renderWeekTabs();
+  renderDayEditor();
+  renderWeekSummary();
+}
+
+// Keep old saveDiet alias so renderAll doesn't break
+function saveDiet() { saveDietSettings(); }
+function renderDietDisplay() { /* replaced by renderDietPage */ }
+
+// ─── MEDS ────────────────────────────────────────────────────────────────
+function addMed() {
+  const name = document.getElementById('med-name-in').value.trim();
+  const time = document.getElementById('med-time-in').value.trim() || '--:--';
+  if (!name) return;
+  S.meds.push({id:Date.now(), name, time, date:todayStr(), taken:false});
+  document.getElementById('med-name-in').value = '';
+  document.getElementById('med-time-in').value = '';
+  save(); renderMeds();
+}
+
+function toggleMed(id) {
+  // Check daily meds first
+  const med = S.meds.find(m => m.id === id);
+  if (med) { med.taken = !med.taken; save(); renderMeds(); return; }
+  // Permanent med toggle: store a taken-today record in S.meds
+  const perm = S.permMeds.find(m => m.id === id);
+  if (perm) {
+    const existing = S.meds.find(m => m.name === perm.name && m.date === todayStr());
+    if (existing) {
+      existing.taken = !existing.taken;
+    } else {
+      S.meds.push({id: Date.now(), name: perm.name, time: perm.time || '--:--', date: todayStr(), taken: true, permanent: true});
+    }
+    save(); renderMeds();
+  }
+}
+
+function removeMed(id) {
+  S.meds = S.meds.filter(m=>m.id!==id);
+  save(); renderMeds();
+}
+
+function addPermMed() {
+  const name = document.getElementById('perm-med-in').value.trim();
+  if (!name) return;
+  S.permMeds.push({id:Date.now(), name, permanent:true});
+  document.getElementById('perm-med-in').value = '';
+  save(); renderMeds();
+}
+
+function removePermMed(id) {
+  S.permMeds = S.permMeds.filter(m=>m.id!==id);
+  save(); renderMeds();
+}
+
+function renderMeds() {
+  const dateTitle = document.getElementById('med-date-title');
+  if (dateTitle) dateTitle.textContent = new Date().toLocaleDateString('ro',{day:'numeric',month:'long'});
+
+  // Daily meds (today) — permanent ones merged with their taken state
+  const todayMeds = [
+    ...S.permMeds.map(m => {
+      const takenRecord = S.meds.find(dm => dm.name === m.name && dm.date === todayStr());
+      return {...m, taken: takenRecord ? takenRecord.taken : false};
+    }),
+    ...S.meds.filter(m => m.date === todayStr() && !m.permanent)
+  ];
+
+  const medsList = document.getElementById('meds-list');
+  if (medsList) {
+    if (!todayMeds.length) { medsList.innerHTML = '<div style="color:var(--text2);font-size:13px">Adaugă medicamente mai jos.</div>'; }
+    else {
+      medsList.innerHTML = todayMeds.map(m => `
+        <div class="med-item">
+          <div style="display:flex;align-items:center;gap:10px">
+            <button class="med-check ${m.taken?'done':''}" onclick="toggleMed(${m.id})" title="${m.taken?'Marcat luat':'Marchează ca luat'}">
+              ${m.taken?'✓':''}
+            </button>
+            <div>
+              <div class="med-name" style="${m.taken?'text-decoration:line-through;color:var(--text2)':''}">${m.name}</div>
+              <div class="med-time">${m.time} · ${m.taken?'<span class="badge badge-green">Luat</span>':'<span class="badge badge-amber">Neluat</span>'}</div>
+            </div>
+          </div>
+          ${!m.permanent?`<button class="med-del" onclick="removeMed(${m.id})">×</button>`:'<span style="font-size:10px;color:var(--text2)">permanent</span>'}
+        </div>`).join('');
+    }
+  }
+
+  // Permanent meds list
+  const permList = document.getElementById('perm-meds-list');
+  if (permList) {
+    if (!S.permMeds.length) { permList.innerHTML = '<div style="color:var(--text2);font-size:13px">Niciun medicament permanent.</div>'; return; }
+    permList.innerHTML = S.permMeds.map(m => `
+      <div class="med-item">
+        <div style="font-size:14px">💊 ${m.name}</div>
+        <button class="med-del" onclick="removePermMed(${m.id})">×</button>
+      </div>`).join('');
+  }
+}
+
+async function checkInteractions() {
+  const box = document.getElementById('interactions-box');
+  showLoading(box);
+  const allMeds = [...S.permMeds, ...S.meds.filter(m=>m.date===todayStr())].map(m=>m.name);
+  const foods = S.foods.filter(f=>f.date===todayStr()).map(f=>f.name);
+
+  if (!allMeds.length) { box.innerHTML = 'Adaugă medicamente pentru a verifica.'; return; }
+
+  const prompt = `Medicamente: ${allMeds.join(', ')}
+Alimente consumate azi: ${foods.join(', ')||'niciun aliment înregistrat'}
+Afecțiuni: ${S.conditions.join(', ')||'infarct miocardic'}
+
+Există interacțiuni importante între aceste medicamente și alimente?
+Menționează specific:
+1. Interacțiuni cunoscute Sevicar/Mononitron cu alimente
+2. Alimente de evitat cu aceste medicamente
+3. Alimente recomandate pentru a sprijini eficacitatea tratamentului
+Fii concis și practic.`;
+
+  try {
+    const text = await callAI(prompt,
+      'Ești farmacist și cardiolog. Explici în română interacțiunile medicamente-alimente, concis și practic.');
+    box.innerHTML = text.replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  } catch(e) {
+    box.innerHTML = '❌ Eroare API.';
+  }
+}
+
+// ─── CONDITIONS ─────────────────────────────────────────────────────────
+function addCondition() {
+  const val = document.getElementById('condition-in').value.trim();
+  if (!val) return;
+  S.conditions.push(val);
+  document.getElementById('condition-in').value = '';
+  save(); renderConditions(); updateHeartBanner();
+}
+
+function removeCondition(idx) {
+  S.conditions.splice(idx, 1);
+  save(); renderConditions(); updateHeartBanner();
+}
+
+function renderConditions() {
+  const el = document.getElementById('conditions-list');
+  if (!el) return;
+  if (!S.conditions.length) { el.innerHTML = '<div style="color:var(--text2);font-size:13px">Nicio afecțiune înregistrată.</div>'; return; }
+  el.innerHTML = S.conditions.map((c,i) =>
+    `<span class="condition-tag">🫀 ${c}<button onclick="removeCondition(${i})">×</button></span>`
+  ).join('');
+}
+
+function updateHeartBanner() {
+  const banner = document.getElementById('heart-banner');
+  const hasCardiac = S.conditions.some(c => /infarct|cardiac|angin|cord|coronar|hipertensiune/i.test(c));
+  banner.style.display = hasCardiac ? 'flex' : 'none';
+}
+
+// ─── HEALTH ──────────────────────────────────────────────────────────────
+function saveHealth() {
+  S.health = {
+    bpSys: document.getElementById('bp-sys').value,
+    bpDia: document.getElementById('bp-dia').value,
+    chol: document.getElementById('chol').value,
+    ldl: document.getElementById('ldl').value,
+    trig: document.getElementById('trig').value,
+    glucose: document.getElementById('glucose').value
+  };
+  save();
+  const msg = document.getElementById('health-saved-msg');
+  msg.style.display = 'block';
+  setTimeout(() => msg.style.display = 'none', 3000);
+}
+
+async function analyzeHealth() {
+  const box = document.getElementById('health-ai-box');
+  showLoading(box);
+  const h = S.health;
+  const conditions = S.conditions.join(', ') || 'infarct miocardic';
+  const meds = S.permMeds.map(m=>m.name).join(', ');
+
+  const prompt = `Pacient cu: ${conditions}
+Medicamente: ${meds}
+Valori analize:
+- Tensiune: ${h.bpSys||'?'}/${h.bpDia||'?'} mmHg
+- Colesterol total: ${h.chol||'?'} mg/dL
+- LDL: ${h.ldl||'?'} mg/dL
+- Trigliceride: ${h.trig||'?'} mg/dL
+- Glicemie: ${h.glucose||'?'} mg/dL
+
+Interpretează valorile în contextul afecțiunilor și medicamentelor sale. Ce sunt normale, ce sunt îngrijorătoare? Ce ajustări dietetice sau de stil de viață recomanzi?`;
+
+  try {
+    const text = await callAI(prompt,
+      'Ești cardiolog expert. Interpretezi analize medicale în română, ținând cont de contextul post-infarct.');
+    box.innerHTML = text.replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+    box.style.display = 'block';
+  } catch(e) {
+    box.innerHTML = '❌ Eroare API.';
+    box.style.display = 'block';
+  }
+}
+
+// ─── WEIGHT ─────────────────────────────────────────────────────────────
+function logWeight() {
+  const w = parseFloat(document.getElementById('weight-in').value);
+  if (!w) return;
+  S.weightLog.push({date:todayStr(), w});
+  S.profile.weight = w;
+  document.getElementById('weight-in').value = '';
+  save(); renderWeightDisplay(); saveTodayJournal();
+}
+
+function renderWeightDisplay() {
+  const p = S.profile;
+  if (!p.weight) return;
+  document.getElementById('weight-disp').textContent = p.weight;
+  document.getElementById('goal-disp').textContent = p.goal || '--';
+  if (p.goal) {
+    const diff = (p.weight - p.goal).toFixed(1);
+    const startW = S.weightLog.length > 1 ? S.weightLog[0].w : p.weight;
+    const totalDiff = startW - p.goal;
+    const progress = totalDiff > 0 ? Math.min(100, Math.max(0, Math.round(((startW - p.weight)/totalDiff)*100))) : 100;
+    document.getElementById('weight-prog').style.width = progress + '%';
+    document.getElementById('weight-diff-text').textContent =
+      diff > 0 ? `Mai ai ${diff} kg până la obiectiv` : diff == 0 ? '🎉 Ai atins obiectivul!' : `Ești la ${Math.abs(diff)} kg sub obiectiv`;
+  }
+}
+
+// ─── JOURNAL ─────────────────────────────────────────────────────────────
+function saveTodayJournal() {
+  const today = S.foods.filter(f=>f.date===todayStr());
+  const totCal = today.reduce((a,f)=>a+(f.calories||0),0);
+  const medsT = [...S.permMeds, ...S.meds.filter(m=>m.date===todayStr())];
+  const existing = S.journal.findIndex(j=>j.date===todayStr());
+  const entry = {
+    date: todayStr(),
+    calories: Math.round(totCal),
+    target: S.calorieTarget,
+    meds: medsT.map(m=>m.name),
+    weight: S.profile?.weight,
+    note: S.journal[existing]?.note || ''
+  };
+  if (existing>=0) S.journal[existing] = entry;
+  else S.journal.unshift(entry);
+  S.journal = S.journal.slice(0,60);
+  save();
+}
+
+function saveNote() {
+  const note = document.getElementById('daily-note').value;
+  const idx = S.journal.findIndex(j=>j.date===todayStr());
+  if (idx>=0) S.journal[idx].note = note;
+  else S.journal.unshift({date:todayStr(), note, calories:0, target:S.calorieTarget, meds:[]});
+  save();
+  const msg = document.getElementById('note-saved-msg');
+  msg.style.display = 'block';
+  setTimeout(()=>msg.style.display='none',2500);
+}
+
+function renderJournal() {
+  const el = document.getElementById('journal-list');
+  if (!S.journal.length) { el.innerHTML = '<div style="color:var(--text2);font-size:13px">Niciun jurnal încă.</div>'; return; }
+  el.innerHTML = S.journal.slice(0,14).map(j => {
+    const pct = Math.round((j.calories/j.target)*100);
+    const bClass = pct<=100?'badge-green':pct<=115?'badge-amber':'badge-red';
+    const bText = pct<=100?'În limită':pct<=115?'Ușor depășit':'Depășit';
+    return `<div class="history-row">
+      <div class="history-date">${j.date}${j.weight?' · '+j.weight+' kg':''}</div>
+      <div class="history-data">
+        <div>
+          <span style="font-size:15px;font-weight:500">${j.calories||0} kcal</span>
+          <span style="font-size:12px;color:var(--text2)"> / ${j.target}</span>
+          ${j.meds?.length?`<div style="font-size:11px;color:var(--text2);margin-top:2px">💊 ${j.meds.slice(0,2).join(', ')}${j.meds.length>2?' +'+( j.meds.length-2):''}</div>`:''}
+        </div>
+        <span class="badge ${bClass}">${bText}</span>
+      </div>
+      ${j.note?`<div style="font-size:12px;color:var(--text2);margin-top:4px;font-style:italic">"${j.note}"</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ─── PROFILE ─────────────────────────────────────────────────────────────
+function saveProfile() {
+  const w = parseFloat(document.getElementById('p-weight').value);
+  const h = parseFloat(document.getElementById('p-height').value);
+  const age = parseFloat(document.getElementById('p-age').value);
+  const sex = document.getElementById('p-sex').value;
+  const activity = parseFloat(document.getElementById('p-activity').value);
+  const goal = parseFloat(document.getElementById('p-goal').value);
+  const mode = document.getElementById('p-mode').value;
+
+  if (!w||!h||!age) { alert('Completează greutatea, înălțimea și vârsta.'); return; }
+
+  let bmr = sex==='f' ? (10*w + 6.25*h - 5*age - 161) : (10*w + 6.25*h - 5*age + 5);
+  let tdee = Math.round(bmr * activity);
+  let calTarget = mode==='diet' ? Math.round(tdee*0.8) : mode==='cardiac' ? Math.round(tdee*0.85) : tdee;
+
+  // Cardiac: lower sodium, higher fiber, lower fat
+  S.macros = mode==='cardiac'
+    ? {prot:Math.round(w*1.4), carb:Math.round(calTarget*0.5/4), fat:Math.round(calTarget*0.25/9), sodium:1500, fiber:35}
+    : {prot:Math.round(w*1.6), carb:Math.round(calTarget*0.5/4), fat:Math.round(calTarget*0.3/9), sodium:2300, fiber:30};
+
+  S.profile = {weight:w, height:h, age, sex, activity, goal, mode, tdee};
+  S.calorieTarget = calTarget;
+  save();
+  renderWeightDisplay();
+  renderMacros();
+
+  const msg = document.getElementById('profile-saved-msg');
+  msg.style.display = 'block';
+  msg.innerHTML = `✓ Salvat! Calorii zilnice: <strong>${calTarget} kcal</strong> (TDEE: ${tdee} kcal). ${mode==='cardiac'?'Macros ajustate pentru regim cardiac.':''}`;
+  setTimeout(()=>msg.style.display='none',5000);
+}
+
+function saveApiKey() {
+  const val = document.getElementById('api-key-in').value.trim().replace(/\s+/g,'');
+  S.apiKey = val;
+  save();
+  const msg = document.getElementById('api-saved-msg');
+  const status = document.getElementById('api-key-status');
+  if (val && val.startsWith('AIza')) {
+    msg.style.display = 'block';
+    status.innerHTML = '<span style="color:var(--green)">✓ Cheie Google Gemini validă</span>';
+    setTimeout(()=>msg.style.display='none',3000);
+  } else if (val) {
+    msg.style.display = 'none';
+    status.innerHTML = '<span style="color:var(--red)">⚠️ Cheia nu pare validă. Trebuie să înceapă cu AIza...</span>';
+  } else {
+    msg.style.display = 'none';
+    status.innerHTML = '<span style="color:var(--text2)">Nicio cheie salvată</span>';
+  }
+}
+
+function clearAll() {
+  if (confirm('Șterge TOATE datele salvate? Această acțiune nu poate fi anulată.')) {
+    localStorage.removeItem(STORE);
+    location.reload();
+  }
+}
+
+// ─── RENDER ALL ───────────────────────────────────────────────────────────
+function renderAll() {
+  renderFoods(); renderMacros(); renderMeds(); renderConditions();
+  renderWeightDisplay(); renderDietDisplay(); updateHeartBanner();
+  renderDietPage();
+  // Populate profile form
+  const p = S.profile;
+  if (p.weight) document.getElementById('p-weight').value = p.weight;
+  if (p.height) document.getElementById('p-height').value = p.height;
+  if (p.age) document.getElementById('p-age').value = p.age;
+  if (p.sex) document.getElementById('p-sex').value = p.sex;
+  if (p.activity) document.getElementById('p-activity').value = p.activity;
+  if (p.goal) document.getElementById('p-goal').value = p.goal;
+  if (p.mode) document.getElementById('p-mode').value = p.mode;
+  if (S.apiKey) {
+    document.getElementById('api-key-in').value = S.apiKey;
+    const status = document.getElementById('api-key-status');
+    if (status) status.innerHTML = S.apiKey.startsWith('AIza')
+      ? '<span style="color:var(--green)">✓ Cheie Google Gemini activă</span>'
+      : '<span style="color:var(--red)">⚠️ Cheie invalidă</span>';
+  }
+  // Populate health form
+  const h = S.health;
+  if (h.bpSys) document.getElementById('bp-sys').value = h.bpSys;
+  if (h.bpDia) document.getElementById('bp-dia').value = h.bpDia;
+  if (h.chol) document.getElementById('chol').value = h.chol;
+  if (h.ldl) document.getElementById('ldl').value = h.ldl;
+  if (h.trig) document.getElementById('trig').value = h.trig;
+  if (h.glucose) document.getElementById('glucose').value = h.glucose;
+}
+
+load();
+
+// ─── PWA SETUP ───────────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
